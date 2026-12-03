@@ -16,7 +16,6 @@ import { NO_CYCLE_TEXT, TryAgain, errorText, failureKey, headingFocus, isNoCycle
 // count links to its list.
 
 interface KpiMeta {
-  group: string;
   name: string;
   format: 'rate' | 'count' | 'average';
   describe: (k: KpiResult) => string;
@@ -26,13 +25,13 @@ interface KpiMeta {
 
 // The sentences follow how the backend counts each KPI (backend/src/services/kpi-rules.ts).
 const KPI_META: Record<KpiCode, KpiMeta> = {
-  '1.1': { group: 'Faculty evaluation', name: 'Evaluation Eligibility Accuracy', format: 'rate', describe: (k) => `Observers who met every matching rule (${k.denominator - k.numerator} wrong).`, empty: 'No confirmed observations to check.' },
-  '1.2': { group: 'Faculty evaluation', name: 'Overdue Evaluation Count', format: 'count', describe: () => 'Due semester ended with no signed observation.' },
-  '2.1': { group: 'Participation', name: 'Assessment Participation Rate', format: 'rate', describe: (k) => `${k.numerator} of the ${k.denominator} professors who were due signed up.`, empty: 'Nobody was due this cycle.' },
-  '2.2': { group: 'Participation', name: 'Observer Utilization Rate', format: 'rate', describe: (k) => `${k.numerator} confirmed ${k.numerator === 1 ? 'observer' : 'observers'} for ${k.denominator} ${k.denominator === 1 ? 'sign-up' : 'sign-ups'}.`, empty: 'No sign-ups this cycle.' },
-  '3.1': { group: 'Observer recommendations', name: 'List Sufficiency Rate', format: 'average', describe: () => 'Observers found per sign-up, on average. The target is 5.', empty: 'No sign-ups this cycle.' },
-  '4.1': { group: 'Completion', name: 'Missing Observation Count', format: 'count', describe: () => 'Confirmed observations reported as not done, or not signed by both by the observation deadline.' },
-  '4.2': { group: 'Completion', name: 'Survey Completion Rate', format: 'rate', describe: (k) => `${k.numerator} of the ${k.denominator} sign-ups ended with a record signed by both and the observee's survey.`, empty: 'No sign-ups this cycle.' },
+  '1.1': { name: 'Evaluation Eligibility Accuracy', format: 'rate', describe: (k) => `Observers who met every matching rule (${k.denominator - k.numerator} wrong).`, empty: 'No confirmed observations to check.' },
+  '1.2': { name: 'Overdue Evaluation Count', format: 'count', describe: () => 'Due semester ended with no signed observation.' },
+  '2.1': { name: 'Assessment Participation Rate', format: 'rate', describe: (k) => `${k.numerator} of the ${k.denominator} professors who were due signed up.`, empty: 'Nobody was due this cycle.' },
+  '2.2': { name: 'Observer Utilization Rate', format: 'rate', describe: (k) => `${k.numerator} confirmed ${k.numerator === 1 ? 'observer' : 'observers'} for ${k.denominator} ${k.denominator === 1 ? 'sign-up' : 'sign-ups'}.`, empty: 'No sign-ups this cycle.' },
+  '3.1': { name: 'List Sufficiency Rate', format: 'average', describe: () => 'Observers found per sign-up, on average. The target is 5.', empty: 'No sign-ups this cycle.' },
+  '4.1': { name: 'Missing Observation Count', format: 'count', describe: () => 'Confirmed observations reported as not done, or not signed by both by the observation deadline.' },
+  '4.2': { name: 'Survey Completion Rate', format: 'rate', describe: (k) => `${k.numerator} of the ${k.denominator} sign-ups ended with a record signed by both and the observee's survey.`, empty: 'No sign-ups this cycle.' },
 };
 const ROW_1: KpiCode[] = ['1.1', '1.2', '2.1', '2.2'];
 const ROW_2: KpiCode[] = ['3.1', '4.1', '4.2'];
@@ -54,8 +53,7 @@ function KpiCard({ code, kpi, missing, className = '' }: { code: KpiCode; kpi: K
   const meta = KPI_META[code];
   return (
     <Card className={`flex min-h-[154px] flex-col px-4 pt-3.5 pb-3 ${className}`}>
-      <p className="text-xs text-gray-500"><span className="font-bold text-gray-900">{code}</span> {meta.group}</p>
-      <h3 className="mt-[3px] text-sm font-bold text-gray-900">{meta.name}</h3>
+      <h3 className="mb-2 text-sm font-bold text-gray-900">{meta.name}</h3>
       <p className="mt-auto text-[28px] leading-[34px] font-bold text-gray-900">{missing ? '–' : value(kpi, meta)}</p>
       <p className="mt-1 min-h-8 text-xs text-gray-500">{missing ?? describeKpi(kpi, meta)}</p>
     </Card>
