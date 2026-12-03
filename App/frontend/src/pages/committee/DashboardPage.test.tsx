@@ -846,7 +846,8 @@ describe('Committee dashboard recovery', () => {
     serve();
     openPage();
     expect(await screen.findAllByText('N/A')).toHaveLength(7);
-    expect(screen.getAllByText('Generated after the feedback deadline.')).toHaveLength(7);
+    expect(screen.getByText(/KPIs are generated after the feedback deadline/)).toBeVisible();
+    expect(screen.queryByText(/^Generated after the feedback deadline/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
   });
 

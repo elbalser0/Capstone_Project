@@ -43,8 +43,9 @@ const value = (k: KpiResult | undefined, meta: KpiMeta) => {
   return String(k.kpiValue);
 };
 
+// Before the KPIs are generated the line above the cards already says when they will be, so the card adds nothing.
 const describeKpi = (k: KpiResult | undefined, meta: KpiMeta) => {
-  if (!k) return 'Generated after the feedback deadline.';
+  if (!k) return '';
   return k.kpiValue === null && meta.empty ? meta.empty : meta.describe(k);
 };
 
