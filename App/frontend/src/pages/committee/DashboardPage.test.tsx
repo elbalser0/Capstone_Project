@@ -874,6 +874,20 @@ describe('Committee dashboard recovery', () => {
     expect(screen.queryByText(/also observed a colleague|finished the survey|did not happen/)).not.toBeInTheDocument();
   });
 
+  it('heads each KPI card with its name only, with no code or category line above it', async () => {
+    serve();
+    server.use(http.get('*/api/cycles/latest/kpis', () => HttpResponse.json({ cycle, computedDate: '2026-10-02', kpis: kpiResults })));
+    openPage();
+    const names = ['Evaluation Eligibility Accuracy', 'Overdue Evaluation Count', 'Assessment Participation Rate', 'Observer Utilization Rate', 'List Sufficiency Rate', 'Missing Observation Count', 'Survey Completion Rate'];
+    await screen.findByText('93%');
+    for (const name of names) {
+      const card = kpiCard(name);
+      expect(card.firstElementChild).toBe(screen.getByRole('heading', { level: 3, name }));
+      expect(card).not.toHaveTextContent(/\b[1-4]\.[12]\b/);
+    }
+    expect(screen.queryByText(/Faculty evaluation|Participation$|Observer recommendations|Completion$/)).not.toBeInTheDocument();
+  });
+
   it('says one observer and one sign-up in the singular', async () => {
     serve();
     server.use(http.get('*/api/cycles/latest/kpis', () => HttpResponse.json({
