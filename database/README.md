@@ -7,8 +7,6 @@ This folder contains the PostgreSQL scripts for Assessment Helper.
 - schema.sql: Creates all 24 tables, constraints, and the professor
   evaluation interval function and trigger.
 - checkDatabase.sql: Displays table names and column information.
-- reset_identity_after_seed.sql: Sets the next generated IDs after
-  loading the matching seed dataset.
 - clear_data.sql: Deletes table data and resets identity counters
   while preserving the table definitions.
 
@@ -16,12 +14,13 @@ This folder contains the PostgreSQL scripts for Assessment Helper.
 
 1. Connect to an empty PostgreSQL database.
 2. Run schema.sql.
-3. Load the sample data using Samuel's data-generation/loading script.
+3. Load the sample data with `Scripts/load_seed_data.py`, which loads the
+   CSV files in `Scripts/seed_data/`.
 4. The seed loader automatically updates the ID counters after loading.
    If it cannot reset them because of insufficient permissions, it prints
    ALTER TABLE ... RESTART WITH commands. The table owner should run
    those exact commands after loading, before the app adds more data.
-6. Run checkDatabase.sql to inspect the schema.
+5. Run checkDatabase.sql to inspect the schema.
 
 Do not rerun schema.sql on a database where these tables already exist.
 
@@ -39,6 +38,11 @@ Coordinate with the team before using it on the shared database.
   the `app_admin` table for admin logins. It is safe to run more than once.
   Uncomment and edit its example INSERT to add the first admin.
   New databases get this table from `schema.sql`.
+- `migrations/20261119_allow_repair_after_missed_observation.sql`: Apply to an
+  existing database so a sign-up can get a new observation after one is marked
+  not completed. It replaces the one-observation-per-sign-up constraint with an
+  index that allows one active observation per sign-up. It is safe to run more
+  than once. New databases get this index from `schema.sql`.
 
 ## Connection details
 
